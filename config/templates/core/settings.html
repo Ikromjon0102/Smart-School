@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Tizim Sozlamalari{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card border-0 shadow-lg">
+            <div class="card-header bg-dark text-white p-3">
+                <h5 class="m-0"><i class="fa-solid fa-server me-2"></i> Terminal Konfiguratsiyasi</h5>
+            </div>
+            <div class="card-body p-4">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+
+                <div class="alert alert-info d-flex align-items-center">
+                    <i class="fa-solid fa-circle-info me-3 fs-4"></i>
+                    <div>
+                        Ushbu sozlamalar o'zgarsa, tizim terminalga ulana olmay qolishi mumkin. 
+                        Iltimos, ehtiyot bo'ling.
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-bold">IP Manzil</label>
+                            {{ form.ip_address }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Port</label>
+                            {{ form.port }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Hikvision Login (Username)</label>
+                        {{ form.username }}
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Hikvision Parol</label>
+                        {{ form.password }}
+                        <div class="form-text">Xavfsizlik uchun parol yashirin ko'rinishda kiritiladi.</div>
+                    </div>
+
+                    <hr>
+                    
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="fa-solid fa-save me-2"></i> O'zgarishlarni Saqlash
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

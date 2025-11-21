@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Davomat Tarixi{% endblock %}
+
+{% block content %}
+<div class="card p-4">
+    <form method="GET" class="row g-3 mb-4">
+        <div class="col-md-3">
+            <label class="form-label">Sana</label>
+            <input type="date" name="date" class="form-control" value="{{ selected_date }}" onchange="this.form.submit()">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Sinf</label>
+            <select name="class_id" class="form-select" onchange="this.form.submit()">
+                <option value="">Barcha sinflar</option>
+                {% for c in classrooms %}
+                <option value="{{ c.id }}" {% if selected_class == c.id %}selected{% endif %}>{{ c.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-6 d-flex align-items-end justify-content-end gap-2">
+            <a href="{% url 'sync_attendance' %}" class="btn btn-primary" title="Terminaldan yangilash">
+                <i class="fa-solid fa-sync"></i>
+            </a>
+            
+            <a href="{% url 'export_attendance_excel' %}?date={{ selected_date }}&class_id={{ selected_class|default:'' }}" class="btn btn-success">
+                <i class="fa-solid fa-file-excel"></i> Excel
+            </a>
+            
+            <button type="button" class="btn btn-secondary" onclick="window.print()">
+                <i class="fa-solid fa-print"></i> Print
+            </button>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle text-center">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>O'quvchi</th>
+                    <th>Sinf</th>
+                    <th>Kelgan vaqti</th>
+                    <th>Ketgan vaqti</th>
+                    <th>Holati</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in attendances %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td class="fw-bold">
+                        <a href="{% url 'student_detail' log.student.pk %}" class="text-decoration-none text-dark">
+                            {{ log.student.full_name }}
+                        </a>
+                    </td>   
+                    <td><span class="badge bg-secondary">{{ log.student.classroom.name }}</span></td>
+                    
+                    <td class="text-success">
+                        {% if log.arrived_at %}
+                            <i class="fa-solid fa-right-to-bracket"></i> {{ log.arrived_at|date:"H:i" }}
+                        {% else %} - {% endif %}
+                    </td>
+                    
+                    <td class="text-danger">
+                        {% if log.left_at %}
+                            <i class="fa-solid fa-right-from-bracket"></i> {{ log.left_at|date:"H:i" }}
+                        {% else %} - {% endif %}
+                    </td>
+                    
+                    <td>
+                        <span class="badge bg-success">Kelgan</span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-muted py-4">Bu sanada ma'lumot yo'q</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

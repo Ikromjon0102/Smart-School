@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tizimga kirish</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      body {
+        background: #f4f6f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+      }
+      .login-card {
+        width: 100%;
+        max-width: 400px;
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+      .card-header {
+        background: #fff;
+        border-bottom: none;
+        padding-top: 30px;
+        text-align: center;
+        border-radius: 15px 15px 0 0 !important;
+      }
+      .btn-primary {
+        background: #4e73df;
+        border: none;
+        padding: 10px;
+        font-weight: bold;
+      }
+      .form-control {
+        padding: 12px;
+        border-radius: 8px;
+        background: #f8f9fa;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card login-card p-3">
+      <div class="card-header">
+        <div class="mb-3 text-primary">
+          <i class="fa-solid fa-graduation-cap fa-4x"></i>
+        </div>
+        <h4>Smart School</h4>
+        <p class="text-muted">Tizimga kirish</p>
+      </div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %} {% if form.errors %}
+          <div class="alert alert-danger text-center small">
+            Login yoki parol xato!
+          </div>
+          {% endif %}
+
+          <div class="mb-3">
+            <div class="input-group">
+              <span class="input-group-text border-0 bg-light"
+                ><i class="fa-solid fa-user"></i
+              ></span>
+              <input
+                type="text"
+                name="username"
+                class="form-control border-0"
+                placeholder="Login"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <div class="input-group">
+              <span class="input-group-text border-0 bg-light"
+                ><i class="fa-solid fa-lock"></i
+              ></span>
+              <input
+                type="password"
+                name="password"
+                class="form-control border-0"
+                placeholder="Parol"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary">KIRISH</button>
+          </div>
+        </form>
+      </div>
+      <div class="card-footer bg-white text-center border-0 pb-4">
+        <small class="text-muted">&copy; 2025 Smart School System</small>
+      </div>
+    </div>
+  </body>
+</html>

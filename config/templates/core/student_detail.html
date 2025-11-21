@@ -1,0 +1,118 @@
+{% extends 'base.html' %} {% block title %}{{ student.full_name }} {% endblock %} {% block content %}
+<div class="row">
+  <div class="col-md-4 mb-4">
+    <div class="card border-0 shadow-sm text-center p-4">
+      <div class="mb-3">
+        {% if student.photo %}
+        <img
+          src="{{ student.photo.url }}"
+          class="rounded-circle shadow-sm"
+          style="width: 150px; height: 150px; object-fit: cover"
+        />
+        {% else %}
+        <div
+          class="rounded-circle bg-secondary d-inline-flex align-items-center justify-content-center text-white"
+          style="width: 150px; height: 150px; font-size: 4rem"
+        >
+          <i class="fa-solid fa-user"></i>
+        </div>
+        {% endif %}
+      </div>
+      <h4 class="fw-bold">{{ student.full_name }}</h4>
+      <p class="text-muted">{{ student.classroom.name }}-sinf o'quvchisi</p>
+
+      <hr />
+
+      <div class="text-start">
+        <p>
+          <i class="fa-solid fa-id-card me-2 text-primary"></i> ID:
+          <b>{{ student.hikvision_id }}</b>
+        </p>
+        <p>
+          <i class="fa-solid fa-user-group me-2 text-info"></i>
+          Ota-ona: {% if student.parent %}
+          <b>{{ student.parent.full_name }}</b>
+          <br /><small class="text-muted ms-4"
+            >{{ student.parent.phone }}</small
+          >
+          {% else %}
+          <span class="text-muted">Yo'q</span>
+          {% endif %}
+        </p>
+        <p>
+          <i class="fa-solid fa-cloud-arrow-up me-2"></i>
+          Terminal statusi: {% if student.is_synced %}
+          <span class="badge bg-success">Yuklangan</span>
+          {% else %}
+          <span class="badge bg-danger">Yuklanmagan</span>
+          {% endif %}
+        </p>
+      </div>
+
+      <div class="d-grid gap-2 mt-3">
+        <a
+          href="{% url 'student_edit' student.pk %}"
+          class="btn btn-outline-primary"
+          >Tahrirlash</a
+        >
+        <a href="{% url 'student_list' %}" class="btn btn-light"
+          >Ortga qaytish</a
+        >
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card border-0 shadow-sm">
+      <div
+        class="card-header bg-white py-3 d-flex justify-content-between align-items-center"
+      >
+        <h5 class="m-0 fw-bold">Davomat Tarixi</h5>
+        <span class="badge bg-primary">Jami: {{ total_days }} kun</span>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-4">Sana</th>
+                <th>Kelgan vaqti</th>
+                <th>Ketgan vaqti</th>
+                <th>Holati</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for log in history %}
+              <tr>
+                <td class="ps-4 fw-bold">{{ log.date }}</td>
+                <td class="text-success">
+                  {% if log.arrived_at %}
+                  <i class="fa-solid fa-right-to-bracket"></i>
+                  {{ log.arrived_at|date:"H:i" }} {% else %} - {% endif %}
+                </td>
+                <td class="text-danger">
+                  {% if log.left_at %}
+                  <i class="fa-solid fa-right-from-bracket"></i>
+                  {{ log.left_at|date:"H:i" }} {% else %} - {% endif %}
+                </td>
+                <td>
+                  <span class="badge bg-success bg-opacity-10 text-success"
+                    >Kelgan</span
+                  >
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="4" class="text-center py-4 text-muted">
+                  Ma'lumotlar mavjud emas
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4 shadow-sm">
+            <h4 class="mb-3">{{ title }}</h4>
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label class="form-label">Qurilma Nomi</label>
+                    {{ form.name }}
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-8">
+                        <label class="form-label">IP Manzil</label>
+                        {{ form.ip_address }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Port</label>
+                        {{ form.port }}
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Login</label>
+                        {{ form.username }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Parol</label>
+                        {{ form.password }}
+                    </div>
+                </div>
+
+                <div class="mb-4 form-check">
+                    {{ form.is_active }}
+                    <label class="form-check-label">Qurilma Aktiv (Ishlasin)</label>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="{% url 'terminal_list' %}" class="btn btn-secondary">Bekor qilish</a>
+                    <button type="submit" class="btn btn-success">Saqlash</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

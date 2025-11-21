@@ -1,0 +1,261 @@
+{% extends 'base.html' %} {% block title %}Umumiy Statistika{% endblock %} {% block content %}
+
+<style>
+  .card-box {
+    border: none;
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+    color: #fff;
+    min-height: 140px;
+  }
+  .card-box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+  }
+  .card-box .inner {
+    padding: 25px;
+    z-index: 2;
+    position: relative;
+  }
+  .card-box h3 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+  .card-box p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    margin: 0;
+  }
+  .card-box .icon {
+    position: absolute;
+    top: 50%;
+    right: 20px;
+    transform: translateY(-50%);
+    font-size: 5rem;
+    opacity: 0.2;
+    z-index: 1;
+    color: #000;
+  }
+  /* Chiroyli gradient ranglar */
+  .bg-gradient-primary {
+    background: linear-gradient(45deg, #4e73df, #224abe);
+  }
+  .bg-gradient-success {
+    background: linear-gradient(45deg, #1cc88a, #13855c);
+  }
+  .bg-gradient-danger {
+    background: linear-gradient(45deg, #e74a3b, #be2617);
+  }
+  .bg-gradient-info {
+    background: linear-gradient(45deg, #36b9cc, #258391);
+  }
+</style>
+
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <p class="text-muted mb-0">
+            <i class="fa-solid fa-calendar-day me-1"></i> 
+            Tanlangan sana: <b>{{ selected_date }}</b>
+        </p>
+    </div>
+
+    <form method="GET" class="d-flex align-items-center gap-2 bg-white p-2 rounded shadow-sm">
+        <label class="fw-bold text-secondary small">Sana:</label>
+        <input type="date" name="date" class="form-control form-control-sm" 
+               value="{{ selected_date }}" 
+               onchange="this.form.submit()" 
+               style="width: 150px;">
+        
+        <a href="{% url 'dashboard' %}" class="btn btn-sm btn-light" title="Bugungi kun">
+            <i class="fa-solid fa-rotate-left"></i>
+        </a>
+    </form>
+</div>
+<div class="row g-4 mb-5">
+  <div class="col-md-6 col-xl-3">
+    <div class="card-box bg-gradient-primary">
+      <div class="inner">
+        <h3>{{ total_students }}</h3>
+        <p>Jami O'quvchilar</p>
+      </div>
+      <div class="icon">
+        <i class="fa-solid fa-user-graduate"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 col-xl-3">
+    <div class="card-box bg-gradient-success">
+      <div class="inner">
+        <h3>{{ present_today }}</h3>
+        <p>Bugun Keldi</p>
+      </div>
+      <div class="icon">
+        <i class="fa-solid fa-check-circle"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 col-xl-3">
+    <div class="card-box bg-gradient-danger">
+      <div class="inner">
+        <h3>{{ absent_today }}</h3>
+        <p>Bugun Kelmadi</p>
+      </div>
+      <div class="icon">
+        <i class="fa-solid fa-user-times"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 col-xl-3">
+    <div class="card-box bg-gradient-info">
+      <div class="inner">
+        <h3>{{ percentage }}%</h3>
+        <p>Davomat Foizi</p>
+      </div>
+      <div class="icon">
+        <i class="fa-solid fa-chart-pie"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-12">
+    <div class="card shadow-sm border-0">
+      <div
+        class="card-header bg-white py-3 d-flex align-items-center justify-content-between"
+      >
+        <h5 class="m-0 fw-bold text-dark">
+          <i class="fa-solid fa-chart-area me-2 text-primary"></i>
+          Haftalik Davomat Dinamikasi
+        </h5>
+        <span class="badge bg-light text-dark border"
+          >{{ labels_chart|first }} - {{ labels_chart|last }}</span
+        >
+      </div>
+      <div class="card-body p-4">
+        <div style="height: 400px">
+          <canvas id="attendanceChart"></canvas>
+        </div>
+      </div>
+      <div class="row mt-4">
+        <div class="col-12">
+          <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3">
+              <h5 class="m-0 fw-bold text-dark">
+                <i class="fa-solid fa-list-ol me-2 text-warning"></i>
+                Sinflar bo'yicha bugungi davomat
+              </h5>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th class="ps-4">Sinf</th>
+                      <th>Jami</th>
+                      <th>Keldi</th>
+                      <th>Kelmadi</th>
+                      <th style="width: 30%">Faollik</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for item in class_stats %}
+                    <tr>
+                      <td class="ps-4 fw-bold">{{ item.name }}</td>
+                      <td>{{ item.total }}</td>
+                      <td class="text-success fw-bold">{{ item.present }}</td>
+                      <td class="text-danger">{{ item.absent }}</td>
+                      <td>
+                        <div class="d-flex align-items-center">
+                          <span class="me-2 text-muted small"
+                            >{{ item.percent }}%</span
+                          >
+                          <div class="progress flex-grow-1" style="height: 8px">
+                            <div
+                              class="progress-bar {% if item.percent > 90 %}bg-success{% elif item.percent > 70 %}bg-info{% else %}bg-warning{% endif %}"
+                              role="progressbar"
+                              style="width: {{ item.percent }}%"
+                            ></div>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+      const ctx = document.getElementById('attendanceChart').getContext('2d');
+
+      // Django-dan kelgan ma'lumotlar
+      const labels = {{ labels_chart|safe }};
+      const data = {{ data_chart|safe }};
+
+      // Grafik chizish
+      new Chart(ctx, {
+          type: 'bar', // Chiziqli grafik uchun 'line', ustunli uchun 'bar' qiling
+          data: {
+              labels: labels,
+              datasets: [{
+                  label: 'Kelgan o\'quvchilar soni',
+                  data: data,
+                  backgroundColor: 'rgba(78, 115, 223, 0.7)', // Ustun rangi
+                  borderColor: 'rgba(78, 115, 223, 1)',
+                  borderWidth: 1,
+                  borderRadius: 5, // Ustun qirralarini yumshatish
+                  barPercentage: 0.5, // Ustun kengligi
+              }]
+          },
+          options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                  legend: {
+                      display: true,
+                      position: 'top'
+                  },
+                  tooltip: {
+                      mode: 'index',
+                      intersect: false,
+                  }
+              },
+              scales: {
+                  y: {
+                      beginAtZero: true,
+                      grid: {
+                          borderDash: [2, 2], // Shtrix chiziqlar
+                          color: '#e9ecef'
+                      },
+                      ticks: {
+                          stepSize: 1 // Butun sonlar bilan ko'rsatish uchun
+                      }
+                  },
+                  x: {
+                      grid: {
+                          display: false
+                      }
+                  }
+              }
+          }
+      });
+  });
+</script>
+
+{% endblock %}

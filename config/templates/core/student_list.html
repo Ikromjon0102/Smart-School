@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}O'quvchilar Ro'yxati{% endblock %}
+
+{% block content %}
+<div class="card p-4">
+    <div class="d-flex justify-content-between mb-4">
+        <form method="GET" class="d-flex gap-2">
+            <select name="class_id" class="form-select" onchange="this.form.submit()">
+                <option value="">Barcha sinflar</option>
+                {% for c in classrooms %}
+                <option value="{{ c.id }}" {% if selected_class == c.id %}selected{% endif %}>{{ c.name }}</option>
+                {% endfor %}
+            </select>
+        </form>
+        
+        <div>
+            <a href="{% url 'sync_to_terminal' %}?class_id={{ selected_class|default:'' }}" 
+               class="btn btn-warning btn-custom text-white me-2">
+                <i class="fa-solid fa-sync"></i> Terminalga Yuklash
+            </a>
+
+            <a href="{% url 'student_create' %}" class="btn btn-primary btn-custom">
+                <i class="fa-solid fa-plus"></i> Yangi O'quvchi
+            </a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>F.I.SH</th>
+                    <th>Sinf</th>
+                    <th>Terminal ID</th>
+                    <th>Ota-ona</th>
+                    <th>Holati</th>
+                    <th>Amallar</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td>
+                        {% if student.photo %}
+                            <img src="{{ student.photo.url }}" class="rounded-circle" width="40" height="40" style="object-fit: cover;">
+                        {% else %}
+                            <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center text-white" style="width: 40px; height: 40px;">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                        {% endif %}
+                    </td>
+                    <td class="fw-bold">
+                        <a href="{% url 'student_detail' student.pk %}" class="text-decoration-none text-dark">
+                            {{ student.full_name }}
+                        </a>
+                    </td>
+                    <td><span class="badge bg-info text-dark">{{ student.classroom.name }}</span></td>
+                    <td>{{ student.hikvision_id }}</td>
+                    <td>
+                        {% if student.parent %}
+                            {{ student.parent.full_name }} <br>
+                            <small class="text-muted">{{ student.parent.phone }}</small>
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if student.is_synced %}
+                            <span class="badge bg-success"><i class="fa-solid fa-check"></i> Yuklangan</span>
+                        {% else %}
+                            <span class="badge bg-danger"><i class="fa-solid fa-xmark"></i> Yuklanmagan</span>
+                        {% endif %}
+                    </td>
+                    <td>
+            <a href="{% url 'student_edit' student.pk %}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-pen"></i></a>
+            <a href="{% url 'student_delete' student.pk %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Haqiqatan ham o\'chirmoqchimisiz?')"><i class="fa-solid fa-trash"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">O'quvchilar topilmadi</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'base.html' %} {% block title %}Sinflar Boshqaruvi{% endblock %} {% block content %}
+<div class="card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">Sinflar Ro'yxati</h4>
+    <a href="{% url 'classroom_create' %}" class="btn btn-primary">
+      <i class="fa-solid fa-plus"></i> Sinf qo'shish
+    </a>
+  </div>
+
+  <div class="row">
+    {% for room in classrooms %}
+    <div class="col-md-4 mb-3">
+      <div class="card shadow-sm border-0 h-100">
+        <div
+          class="card-body d-flex justify-content-between align-items-center"
+        >
+          <div>
+            <h5 class="card-title fw-bold mb-1">{{ room.name }}</h5>
+            <p class="text-muted mb-0 small">
+              <i class="fa-solid fa-user-graduate"></i> {{ room.student_count }}
+              ta o'quvchi
+            </p>
+          </div>
+          <div class="btn-group">
+            <a
+              href="{% url 'classroom_edit' room.pk %}"
+              class="btn btn-outline-secondary btn-sm"
+              ><i class="fa-solid fa-pen"></i
+            ></a>
+            <a
+              href="{% url 'classroom_delete' room.pk %}"
+              class="btn btn-outline-danger btn-sm"
+              onclick="return confirm('O\'chirmoqchimisiz?')"
+              ><i class="fa-solid fa-trash"></i
+            ></a>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center text-muted">Sinflar mavjud emas</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

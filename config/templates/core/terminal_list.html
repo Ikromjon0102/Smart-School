@@ -1,0 +1,65 @@
+{% extends 'base.html' %} {% block title %}Qurilmalar Sozlamasi{% endblock %} {% block content %}
+<div class="card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">Terminallar Ro'yxati</h4>
+    <a href="{% url 'terminal_create' %}" class="btn btn-primary">
+      <i class="fa-solid fa-plus"></i> Terminal Qo'shish
+    </a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Nomi</th>
+          <th>IP Manzil</th>
+          <th>Port</th>
+          <th>Login</th>
+          <th>Status</th>
+          <th>Amallar</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for term in terminals %}
+        <tr>
+          <td class="fw-bold">{{ term.name }}</td>
+          <td>
+            <span class="badge bg-light text-dark border"
+              >{{ term.ip_address }}</span
+            >
+          </td>
+          <td>{{ term.port }}</td>
+          <td>{{ term.username }}</td>
+          <td>
+            {% if term.is_active %}
+            <span class="badge bg-success">Aktiv</span>
+            {% else %}
+            <span class="badge bg-secondary">O'chiq</span>
+            {% endif %}
+          </td>
+          <td>
+            <a
+              href="{% url 'terminal_edit' term.pk %}"
+              class="btn btn-sm btn-outline-primary"
+              ><i class="fa-solid fa-pen"></i
+            ></a>
+            <a
+              href="{% url 'terminal_delete' term.pk %}"
+              class="btn btn-sm btn-outline-danger"
+              onclick="return confirm('O\'chirmoqchimisiz?')"
+              ><i class="fa-solid fa-trash"></i
+            ></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="text-center text-muted py-3">
+            Terminallar yo'q
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
